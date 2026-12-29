@@ -47,7 +47,7 @@ What I noticed:
 
 - **Definitions help most when the model can already write SQL.** The biggest model went from 0 to 18 correct. It also got every control question right both ways, so basic SQL was not its problem.
 - **There were fewer silent mistakes.** Wrong numbers went from 46 down to 10.
-- **There were more SQL errors.** They went from 34 to 43, all because of the two smaller models. 25 of the 86 errors (both ways together) came from treating a date like text (`order_date LIKE '2025%'`), which DuckDB does not allow.
+- **There were more SQL errors.** They went from 34 to 43, all because of the two smaller models. 19 of these 77 errors came from treating a date like text (`order_date LIKE '2025%'`), which DuckDB does not allow.
 - **Definitions are not magic.** Even with the rule in front of it, the biggest model once left the cancelled orders in and answered $1,967,684.30, exactly the mistake from the table above.
 - **Two questions were never answered correctly:** revenue by region and on-time delivery rate.
 
