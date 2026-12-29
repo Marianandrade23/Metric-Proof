@@ -1,6 +1,6 @@
 # Snowflake AI experiment ❄️
 
-[![CI](https://github.com/Marianandrade23/snowflake-ai-experiment/actions/workflows/ci.yml/badge.svg)](https://github.com/Marianandrade23/snowflake-ai-experiment/actions)
+[![CI](https://github.com/Marianandrade23/Metric-Proof/actions/workflows/ci.yml/badge.svg)](https://github.com/Marianandrade23/Metric-Proof/actions)
 
 **This is a student project, made for learning purposes.** It is part of my Snowflake learning journey: over winter break I finished *Introduction to Snowflake* and *Introduction to Data Modeling in Snowflake*, and I wanted to test what I learned.
 
@@ -58,8 +58,8 @@ You can see the [full tables](results/summary.md) and [every query the AI wrote]
 You don't need a Snowflake account or an API key. It is free and runs on your own computer. You need [Python](https://www.python.org/) and [Ollama](https://ollama.com), a free app that runs AI models locally.
 
 ```bash
-git clone https://github.com/Marianandrade23/snowflake-ai-experiment.git
-cd snowflake-ai-experiment
+git clone https://github.com/Marianandrade23/Metric-Proof.git
+cd Metric-Proof
 pip install -r requirements.txt
 ollama pull qwen2.5:7b
 
