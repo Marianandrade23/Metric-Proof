@@ -1,0 +1,6 @@
+- Revenue: the sum of quantity * unit_price * (1 - discount) over order_items. Leave out orders with status 'CANCELLED'. The year or month of revenue comes from order_date.
+- Average order value: revenue divided by the number of orders that were not cancelled.
+- Gross margin: (revenue - cost) / revenue, where cost is the sum of quantity * unit_cost for the same order items. Leave out cancelled orders.
+- Active customer: a customer with at least one order in the period that was not cancelled.
+- On-time delivery rate: orders where delivered_date is on or before promised_date, divided by all orders that were not cancelled. The period comes from order_date.
+- Scrap rate: total units_scrapped divided by total units_started. Only count runs with run_type 'PRODUCTION'; test runs do not count. Divide the totals; do not average the rate of each run.
