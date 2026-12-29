@@ -1,0 +1,9 @@
+product_id,product_name,category,unit_cost
+1,Alloy Frame,Frames,110.0
+2,Carbon Frame,Frames,320.0
+3,Road Wheel,Wheels,45.0
+4,Trail Wheel,Wheels,58.0
+5,Disc Brake,Brakes,18.0
+6,Rim Brake,Brakes,9.0
+7,Comfort Saddle,Saddles,14.0
+8,Race Saddle,Saddles,26.0
