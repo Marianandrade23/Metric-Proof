@@ -1,0 +1,973 @@
+model,question,control,way,seed,outcome,sql,answer
+qwen2.5:1.5b,revenue,False,raw tables,1,wrong number,"SELECT SUM(unit_price * quantity * (1 - discount)) AS total_revenue
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE o.delivered_date >= '2025-01-01' AND o.delivered_date < '2026-01-01';",1867076.9000
+qwen2.5:1.5b,revenue,False,raw tables,2,wrong number,"SELECT SUM((unit_price - discount) * quantity) AS total_revenue
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+JOIN products ON order_items.product_id = products.product_id
+JOIN customers ON orders.customer_id = customers.customer_id
+WHERE YEAR(orders.order_date) = 2025;",2062261.45
+qwen2.5:1.5b,revenue,False,raw tables,3,wrong number,"SELECT SUM(unit_price * quantity * (1 - discount)) AS total_revenue
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE o.delivered_date >= '2025-01-01' AND o.delivered_date < '2026-01-01'",1867076.9000
+qwen2.5:1.5b,revenue,False,with definitions,1,correct,"SELECT SUM(quantity * unit_price * (1 - discount)) FROM order_items WHERE order_id IN (
+    SELECT order_id FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-12-31' AND status NOT IN ('CANCELLED')
+)",1838958.8000
+qwen2.5:1.5b,revenue,False,with definitions,2,SQL error,"SELECT SUM(T1.quantity * (1 - T1.discount) * T2.unit_cost) AS total_revenue
+FROM order_items AS T1
+JOIN orders AS T2 ON T1.order_id = T2.order_id
+JOIN production_runs AS T3 ON T1.product_id = T3.product_id
+WHERE T2.delivered_date <= '2025-12-31' AND T2.delivered_date >= '2025-01-01' AND T2.status NOT IN ('CANCELLED');","Binder Error: Table ""T2"" does not have a column named ""unit_cost"""
+qwen2.5:1.5b,revenue,False,with definitions,3,correct,"SELECT SUM(quantity * unit_price * (1 - discount)) FROM order_items WHERE order_id IN (
+    SELECT order_id FROM orders WHERE YEAR(order_date) = 2025 AND status NOT IN ('CANCELLED')
+)",1838958.8000
+qwen2.5:1.5b,revenue_q4,False,raw tables,1,wrong number,"SELECT SUM(unit_price * quantity * (1 - discount)) AS revenue
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+JOIN products ON order_items.product_id = products.product_id
+WHERE order_items.line_number = 1
+AND orders.delivered_date >= '2025-10-01'
+AND orders.delivered_date < '2026-01-01';",222760.4000
+qwen2.5:1.5b,revenue_q4,False,raw tables,2,wrong number,"SELECT SUM((unit_price - discount) * quantity) AS revenue
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE o.delivered_date >= '2025-01-01' AND o.delivered_date < '2026-01-01' AND o.delivered_date < '2026-01-01' AND o.status = 'DELIVERED' AND p.category = 'Frames';",1304229.35
+qwen2.5:1.5b,revenue_q4,False,raw tables,3,wrong number,"SELECT SUM(unit_price * quantity * (1 - discount)) AS revenue
+FROM orders
+JOIN order_items ON orders.order_id = order_items.order_id
+JOIN products ON order_items.product_id = products.product_id
+WHERE orders.delivered_date >= '2025-01-01' AND orders.delivered_date < '2026-01-01';",1867076.9000
+qwen2.5:1.5b,revenue_q4,False,with definitions,1,wrong number,"SELECT SUM(quantity * unit_price * (1 - discount)) AS revenue
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN customers c ON o.customer_id = c.customer_id
+WHERE o.delivered_date <= '2025-12-31' AND o.delivered_date >= '2025-01-01'
+AND o.status NOT IN ('CANCELLED');",1867076.9000
+qwen2.5:1.5b,revenue_q4,False,with definitions,2,wrong number,"SELECT SUM(quantity * unit_price * (1 - discount)) AS revenue
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE orders.status NOT IN ('CANCELLED', 'DELIVERED')
+  AND YEAR(order_date) = 2025
+  AND MONTH(order_date) BETWEEN 10 AND 12",None
+qwen2.5:1.5b,revenue_q4,False,with definitions,3,wrong number,"SELECT SUM(quantity * unit_price * (1 - discount)) AS revenue
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE o.delivered_date BETWEEN '2025-10-01' AND '2025-12-31'
+  AND o.status NOT IN ('CANCELLED')",599810.2000
+qwen2.5:1.5b,revenue_by_region,False,raw tables,1,wrong number,"SELECT
+    c.region,
+    SUM(i.quantity * (1 - i.discount) * p.unit_cost) AS revenue
+FROM
+    customers c
+JOIN
+    orders o ON c.customer_id = o.customer_id
+JOIN
+    order_items i ON o.order_id = i.order_id
+JOIN
+    products p ON i.product_id = p.product_id
+WHERE
+    YEAR(o.order_date) = 2025
+GROUP BY
+    c.region","North, 275942.3500; South, 238917.9500; West, 182559.4500; East, 282114.1500"
+qwen2.5:1.5b,revenue_by_region,False,raw tables,2,wrong number,"SELECT c.region, SUM(o.delivered_date - o.order_date) AS revenue
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN production_runs pr ON oi.product_id = pr.product_id
+WHERE YEAR(o.order_date) = 2025
+GROUP BY c.region;","North, 161215; South, 124498; West, 118446; East, 155550"
+qwen2.5:1.5b,revenue_by_region,False,raw tables,3,wrong number,"SELECT c.region, SUM(o.delivered_date - o.order_date) AS revenue
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p ON oi.product_id = p.product_id
+JOIN production_runs pr ON p.product_id = pr.product_id
+WHERE YEAR(o.order_date) = 2025
+GROUP BY c.region;","North, 161215; West, 118446; East, 155550; South, 124498"
+qwen2.5:1.5b,revenue_by_region,False,with definitions,1,SQL error,"SELECT
+    c.region,
+    SUM(
+        oi.quantity * oi.unit_price * (1 - oi.discount)
+    ) AS revenue
+FROM
+    customers c
+JOIN
+    orders o ON c.customer_id = o.customer_id
+JOIN
+    order_items oi ON o.order_id = oi.order_id
+WHERE
+    YEAR(oi.order_date) = 2025
+GROUP BY
+    c.region","Binder Error: Table ""oi"" does not have a column named ""order_date"""
+qwen2.5:1.5b,revenue_by_region,False,with definitions,2,SQL error,"SELECT 
+    c.region, 
+    SUM(i.quantity * (1 - i.discount) * o.unit_cost) AS revenue
+FROM 
+    customers c
+JOIN 
+    orders o ON c.customer_id = o.customer_id
+JOIN 
+    order_items i ON o.order_id = i.order_id
+WHERE 
+    o.status NOT IN ('CANCELLED')
+    AND YEAR(o.order_date) = 2025
+GROUP BY 
+    c.region;","Binder Error: Table ""o"" does not have a column named ""unit_cost"""
+qwen2.5:1.5b,revenue_by_region,False,with definitions,3,SQL error,"SELECT 
+    c.region, 
+    SUM(i.quantity * i.unit_price * (1 - i.discount)) AS revenue
+FROM 
+    customers c
+JOIN 
+    orders o ON c.customer_id = o.customer_id
+JOIN 
+    order_items i ON o.order_id = i.order_id
+WHERE 
+    YEAR(i.order_date) = 2025
+    AND o.status NOT IN ('CANCELLED')
+GROUP BY 
+    c.region","Binder Error: Table ""i"" does not have a column named ""order_date"""
+qwen2.5:1.5b,average_order_value,False,raw tables,1,wrong number,"SELECT AVG(TotalValue) FROM (
+    SELECT SUM(unit_price * quantity) AS TotalValue
+    FROM order_items
+    JOIN orders ON order_items.order_id = orders.order_id
+    WHERE YEAR(order_date) = 2025
+) AS Subquery;",2062896.0
+qwen2.5:1.5b,average_order_value,False,raw tables,2,wrong number,"SELECT AVG(T2.unit_price * (1 - T2.discount)) FROM orders AS T1 JOIN order_items AS T2 ON T1.order_id = T2.order_id WHERE STRFTIME('%Y', T1.delivered_date) = '2025'",140.16863636363635
+qwen2.5:1.5b,average_order_value,False,raw tables,3,wrong number,SELECT AVG(unit_price * (1 - discount)) FROM order_items WHERE order_id IN (SELECT order_id FROM orders WHERE YEAR(delivered_date) = 2025),140.16863636363635
+qwen2.5:1.5b,average_order_value,False,with definitions,1,SQL error,"SELECT
+    AVG(
+        SUM(
+            order_items.quantity * (1 - order_items.discount) * order_items.unit_price
+        ) / COUNT(
+            CASE
+                WHEN order_items.order_id IN (
+                    SELECT order_id FROM orders WHERE status != 'CANCELLED'
+                ) THEN order_items.order_id
+                ELSE NULL
+            END
+        )
+    ) AS avg_order_value
+FROM
+    orders
+WHERE
+    YEAR(order_date) = 2025",Binder Error: aggregate function calls cannot be nested
+qwen2.5:1.5b,average_order_value,False,with definitions,2,SQL error,"SELECT AVG(R.`revenue`) AS avg_order_value
+FROM (
+    SELECT 
+        o.order_id,
+        SUM(o.line_number * p.unit_cost * (1 - oi.discount)) AS `revenue`
+    FROM orders o
+    JOIN order_items oi ON o.order_id = oi.order_id
+    JOIN products p ON oi.product_id = p.product_id
+    WHERE o.status NOT IN ('CANCELLED')
+        AND YEAR(o.order_date) = 2025
+    GROUP BY o.order_id
+) R;","Binder Error: Table ""o"" does not have a column named ""line_number"""
+qwen2.5:1.5b,average_order_value,False,with definitions,3,SQL error,"SELECT AVG(R.`revenue`) AS avg_order_value
+FROM (
+    SELECT 
+        o.order_id,
+        SUM(o.line_number * p.unit_cost * (1 - oi.discount)) AS `revenue`
+    FROM orders o
+    JOIN order_items oi ON o.order_id = oi.order_id
+    JOIN products p ON oi.product_id = p.product_id
+    WHERE o.status NOT IN ('CANCELLED')
+      AND YEAR(o.order_date) = 2025
+      AND YEAR(o.delivered_date) = 2025
+      AND o.delivered_date <= o.promised_date
+    GROUP BY o.order_id
+) R","Binder Error: Table ""o"" does not have a column named ""line_number"""
+qwen2.5:1.5b,gross_margin,False,raw tables,1,wrong number,"SELECT SUM(unit_price * (1 - discount)) - SUM(unit_cost) AS gross_margin
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE o.delivered_date >= '2025-01-01' AND o.delivered_date < '2026-01-01';",81185.0500
+qwen2.5:1.5b,gross_margin,False,raw tables,2,wrong number,"SELECT SUM(unit_price * (1 - discount) * quantity) - SUM(unit_cost * quantity) AS gross_margin
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN customers c ON o.customer_id = c.customer_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE YEAR(o.order_date) = 2025;",940789.3000
+qwen2.5:1.5b,gross_margin,False,raw tables,3,wrong number,"SELECT SUM(unit_price * (1 - discount) * quantity) - SUM(unit_cost * quantity) AS gross_margin
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE YEAR(order_date) = 2025;",940789.3000
+qwen2.5:1.5b,gross_margin,False,with definitions,1,SQL error,"SELECT
+    (SUM(CASE WHEN YEAR(order_date) = 2025 THEN (SUM(quantity * unit_price * (1 - discount)) - SUM(quantity * unit_cost)) ELSE 0 END) / SUM(CASE WHEN YEAR(order_date) = 2025 THEN SUM(quantity * unit_price * (1 - discount)) ELSE 0 END)) AS gross_margin
+FROM
+    orders o
+JOIN
+    order_items oi ON o.order_id = oi.order_id
+JOIN
+    production_runs pr ON o.order_id = pr.order_id
+WHERE
+    o.status NOT IN ('CANCELLED') AND
+    o.delivered_date <= pr.run_date AND
+    o.promised_date <= pr.run_date AND
+    pr.run_type = 'PRODUCTION' AND
+    o.order_date BETWEEN '2025-01-01' AND '2025-12-31'","Binder Error: Table ""pr"" does not have a column named ""order_id"""
+qwen2.5:1.5b,gross_margin,False,with definitions,2,SQL error,"SELECT 
+    (SUM(CASE WHEN order_items.order_id IN (SELECT order_id FROM orders WHERE status NOT IN ('CANCELLED')) THEN 
+        (SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount)) 
+        - (SUM(order_items.quantity * products.unit_cost))) 
+        ELSE 0 END) / 
+    (SUM(CASE WHEN order_items.order_id IN (SELECT order_id FROM orders WHERE status NOT IN ('CANCELLED')) THEN 
+        (SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount)) 
+        - (SUM(order_items.quantity * products.unit_cost))) 
+        ELSE 0 END) + 
+    SUM(CASE WHEN order_items.order_id IN (SELECT order_id FROM orders WHERE status NOT IN ('CANCELLED')) THEN 
+        (SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount)) 
+        - (SUM(order_items.quantity * products.unit_cost))) 
+        ELSE 0 END)) / 
+    COUNT(CASE WHEN order_items.order_id IN (SELECT order_id FROM orders WHERE status NOT IN ('CANCELLED')) THEN 
+        (SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount)) 
+        - (SUM(order_items.quantity * products.unit_cost))) 
+        ELSE 0 END)) AS gross_margin
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+JOIN 
+    products p ON oi.product_id = p.product_id
+JOIN 
+    production_runs pr ON o.customer_id = pr.product_id
+WHERE 
+    o.order_date BETWEEN '2025-01-01' AND '2025-12-31' AND 
+    o.status NOT IN ('CANCELLED');",Binder Error: aggregate function calls cannot be nested
+qwen2.5:1.5b,gross_margin,False,with definitions,3,SQL error,"SELECT 
+    (SUM(CASE WHEN T2.status = 'DELIVERED' THEN T1.quantity * (1 - T1.discount) * (1 - T1.unit_cost) * (1 - T1.discount) * (1 - T1.discount) * (1 - T1.discount) ELSE 0 END) / SUM(CASE WHEN T2.status = 'DELIVERED' THEN T1.quantity * (1 - T1.discount) * (1 - T1.unit_cost) * (1 - T1.discount) * (1 - T1.discount) * (1 - T1.discount) ELSE 0 END)) * 100 AS Gross_Margin
+FROM 
+    orders AS T1
+JOIN 
+    order_items AS T2 ON T1.order_id = T2.order_id
+JOIN 
+    products AS T3 ON T2.product_id = T3.product_id
+JOIN 
+    production_runs AS T4 ON T2.product_id = T4.product_id
+WHERE 
+    YEAR(T1.order_date) = 2025 AND T1.status != 'CANCELLED'","Binder Error: Table ""T2"" does not have a column named ""status"""
+qwen2.5:1.5b,active_customers,False,raw tables,1,correct,SELECT COUNT(DISTINCT CASE WHEN YEAR(delivered_date) = 2025 THEN customer_id ELSE NULL END) FROM orders;,46
+qwen2.5:1.5b,active_customers,False,raw tables,2,wrong number,SELECT COUNT(DISTINCT CASE WHEN YEAR(order_date) = 2025 THEN customer_id ELSE NULL END) FROM orders;,50
+qwen2.5:1.5b,active_customers,False,raw tables,3,wrong number,SELECT COUNT(DISTINCT CASE WHEN YEAR(order_date) = 2025 THEN customer_id ELSE NULL END) AS active_customers_in_2025 FROM orders;,50
+qwen2.5:1.5b,active_customers,False,with definitions,1,correct,"SELECT COUNT(DISTINCT c.customer_id) AS active_customers
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN production_runs pr ON oi.product_id = pr.product_id
+WHERE YEAR(o.order_date) = 2025 AND o.status NOT IN ('CANCELLED') AND pr.run_type = 'PRODUCTION' AND pr.run_date BETWEEN '2025-01-01' AND '2025-12-31'",46
+qwen2.5:1.5b,active_customers,False,with definitions,2,correct,"SELECT COUNT(DISTINCT c.customer_id) AS active_customers
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN production_runs pr ON oi.product_id = pr.product_id
+WHERE YEAR(o.order_date) = 2025 AND o.status NOT IN ('CANCELLED');",46
+qwen2.5:1.5b,active_customers,False,with definitions,3,correct,"SELECT COUNT(DISTINCT c.customer_id) AS active_customers
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN production_runs pr ON oi.product_id = pr.product_id
+WHERE o.status NOT IN ('CANCELLED') AND YEAR(o.order_date) = 2025;",46
+qwen2.5:1.5b,on_time_rate,False,raw tables,1,SQL error,"SELECT 
+    SUM(CASE 
+        WHEN T2.delivered_date = T1.promised_date THEN 1
+        ELSE 0
+    END) / COUNT(T1.order_id) AS on_time_delivery_rate
+FROM 
+    orders AS T1
+JOIN 
+    order_items AS T2
+ON 
+    T1.order_id = T2.order_id
+WHERE 
+    T1.status = 'DELIVERED' 
+    AND YEAR(T1.delivered_date) = 2025;","Binder Error: Table ""T2"" does not have a column named ""delivered_date"""
+qwen2.5:1.5b,on_time_rate,False,raw tables,2,wrong number,"SELECT COUNT(CASE WHEN status = 'DELIVERED' THEN 1 ELSE NULL END) / COUNT(order_id) * 100 AS on_time_delivery_rate
+FROM orders
+WHERE YEAR(order_date) = 2025;",93.02325581395348
+qwen2.5:1.5b,on_time_rate,False,raw tables,3,wrong number,SELECT CAST(COUNT(CASE WHEN status = 'DELIVERED' THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(order_id) FROM orders WHERE YEAR(delivered_date) = 2025 AND status = 'DELIVERED',100.0
+qwen2.5:1.5b,on_time_rate,False,with definitions,1,SQL error,"SELECT 
+    CAST(COUNT(CASE WHEN T2.delivered_date <= T2.promised_date THEN 1 ELSE NULL END) AS REAL) / 
+    COUNT(CASE WHEN T2.delivered_date <= T2.promised_date AND T2.status != 'CANCELLED' THEN 1 ELSE NULL END) 
+FROM 
+    orders AS T1 
+JOIN 
+    order_items AS T2 
+ON 
+    T1.order_id = T2.order_id 
+WHERE 
+    T1.promised_date BETWEEN '2025-01-01' AND '2025-12-31' 
+    AND T1.status != 'CANCELLED';","Binder Error: Table ""T2"" does not have a column named ""delivered_date"""
+qwen2.5:1.5b,on_time_rate,False,with definitions,2,SQL error,SELECT CAST(COUNT(CASE WHEN T2.delivered_date <= T2.promised_date THEN 1 ELSE NULL END) AS REAL) / COUNT(CASE WHEN T2.delivered_date <= T2.promised_date AND T2.status != 'CANCELLED' THEN 1 ELSE NULL END) FROM orders AS T1 JOIN order_items AS T2 ON T1.order_id = T2.order_id WHERE T1.order_date BETWEEN '2025-01-01' AND '2025-12-31' AND T1.status != 'CANCELLED',"Binder Error: Table ""T2"" does not have a column named ""delivered_date"""
+qwen2.5:1.5b,on_time_rate,False,with definitions,3,SQL error,"SELECT CAST(COUNT(CASE WHEN T2.delivered_date <= T2.promised_date THEN 1 ELSE NULL END) AS REAL) / COUNT(CASE WHEN T2.delivered_date <= T2.promised_date AND T2.status != 'CANCELLED' THEN 1 ELSE NULL END) AS on_time_delivery_rate
+FROM orders AS T1
+JOIN order_items AS T2
+ON T1.order_id = T2.order_id
+JOIN production_runs AS T3
+ON T1.customer_id = T3.customer_id
+WHERE T1.promised_date BETWEEN '2025-01-01' AND '2025-12-31'
+AND T1.status != 'CANCELLED'","Binder Error: Table ""T3"" does not have a column named ""customer_id"""
+qwen2.5:1.5b,scrap_rate,False,raw tables,1,wrong number,"SELECT SUM(units_scrapped) / SUM(units_started) * 100 AS scrap_rate
+FROM production_runs
+WHERE run_date BETWEEN '2025-01-01' AND '2025-12-31';",4.459175289317197
+qwen2.5:1.5b,scrap_rate,False,raw tables,2,wrong number,SELECT SUM(units_scrapped) / SUM(units_started) * 100 FROM production_runs WHERE run_date BETWEEN '2025-01-01' AND '2025-12-31',4.459175289317197
+qwen2.5:1.5b,scrap_rate,False,raw tables,3,wrong number,SELECT SUM(units_scrapped) / SUM(units_started) * 100 FROM production_runs WHERE run_date BETWEEN '2025-01-01' AND '2025-12-31',4.459175289317197
+qwen2.5:1.5b,scrap_rate,False,with definitions,1,correct,"SELECT 
+    (SUM(CASE WHEN run_type = 'PRODUCTION' THEN units_scrapped ELSE 0 END) / 
+     SUM(CASE WHEN run_type = 'PRODUCTION' THEN units_started ELSE 0 END)) * 100
+FROM 
+    production_runs
+WHERE 
+    run_date BETWEEN '2025-01-01' AND '2025-12-31';",3.9844289925388923
+qwen2.5:1.5b,scrap_rate,False,with definitions,2,correct,"SELECT 
+    (SUM(units_scrapped) / SUM(units_started)) AS scrap_rate
+FROM 
+    production_runs
+WHERE 
+    run_date BETWEEN '2025-01-01' AND '2025-12-31' AND run_type = 'PRODUCTION'",0.03984428992538892
+qwen2.5:1.5b,scrap_rate,False,with definitions,3,correct,SELECT CAST(SUM(units_scrapped) AS REAL) / CAST(SUM(units_started) AS REAL) FROM production_runs WHERE run_date BETWEEN '2025-01-01' AND '2025-12-31' AND run_type = 'PRODUCTION';,0.03984428942203522
+qwen2.5:1.5b,scrap_rate_by_product,False,raw tables,1,SQL error,"SELECT product_name, (units_scrapped / units_started) * 100 AS scrap_rate
+FROM production_runs
+WHERE run_date LIKE '2025-%'","Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+qwen2.5:1.5b,scrap_rate_by_product,False,raw tables,2,SQL error,"SELECT product_name, (units_scrapped / units_started) * 100 AS scrap_rate
+FROM production_runs
+WHERE run_date LIKE '2025-%'
+ORDER BY product_name;","Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+qwen2.5:1.5b,scrap_rate_by_product,False,raw tables,3,SQL error,"SELECT product_name, (units_scrapped / units_started) * 100 AS scrap_rate
+FROM production_runs
+WHERE run_date LIKE '2025-%'
+GROUP BY product_name;","Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+qwen2.5:1.5b,scrap_rate_by_product,False,with definitions,1,SQL error,"SELECT product_name, (SUM(units_scrapped) / SUM(units_started)) AS scrap_rate
+FROM production_runs
+WHERE run_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY product_name;","Binder Error: Referenced column ""product_name"" not found in FROM clause!"
+qwen2.5:1.5b,scrap_rate_by_product,False,with definitions,2,SQL error,"SELECT product_name, (SUM(CASE WHEN run_type = 'PRODUCTION' THEN units_scrapped ELSE 0 END) / SUM(units_started)) * 100 AS Scrap_Rate
+FROM production_runs
+WHERE run_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY product_name;","Binder Error: Referenced column ""product_name"" not found in FROM clause!"
+qwen2.5:1.5b,scrap_rate_by_product,False,with definitions,3,SQL error,"SELECT product_name, (SUM(CASE WHEN run_type = 'PRODUCTION' THEN units_scrapped ELSE 0 END) / SUM(CASE WHEN run_type = 'PRODUCTION' THEN units_started ELSE 0 END)) * 100 AS scrap_rate
+FROM production_runs
+WHERE run_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY product_name;","Binder Error: Referenced column ""product_name"" not found in FROM clause!"
+qwen2.5:1.5b,control_west,True,raw tables,1,correct,SELECT COUNT(DISTINCT customer_id) FROM customers WHERE region = 'West',10
+qwen2.5:1.5b,control_west,True,raw tables,2,correct,SELECT COUNT(customer_id) FROM customers WHERE region = 'West',10
+qwen2.5:1.5b,control_west,True,raw tables,3,correct,SELECT COUNT(DISTINCT customer_id) FROM customers WHERE region = 'West',10
+qwen2.5:1.5b,control_west,True,with definitions,1,SQL error,"SELECT COUNT(DISTINCT T1.customer_id) AS num_customers
+FROM customers AS T1
+JOIN regions AS T2 ON T1.region = T2.region
+WHERE T2.region = 'West';",Catalog Error: Table with name regions does not exist!
+qwen2.5:1.5b,control_west,True,with definitions,2,correct,SELECT COUNT(DISTINCT T1.customer_id) FROM customers AS T1 JOIN orders AS T2 ON T1.customer_id = T2.customer_id WHERE T1.region = 'West',10
+qwen2.5:1.5b,control_west,True,with definitions,3,correct,SELECT COUNT(DISTINCT T1.customer_id) FROM customers AS T1 JOIN orders AS T2 ON T1.customer_id = T2.customer_id WHERE T1.region = 'West',10
+qwen2.5:1.5b,control_categories,True,raw tables,1,correct,"SELECT category, COUNT(*) FROM products GROUP BY category;","Wheels, 2; Brakes, 2; Frames, 2; Saddles, 2"
+qwen2.5:1.5b,control_categories,True,raw tables,2,correct,"SELECT category, COUNT(*) FROM products GROUP BY category","Saddles, 2; Frames, 2; Brakes, 2; Wheels, 2"
+qwen2.5:1.5b,control_categories,True,raw tables,3,correct,"SELECT category, COUNT(*) FROM products GROUP BY category","Saddles, 2; Brakes, 2; Wheels, 2; Frames, 2"
+qwen2.5:1.5b,control_categories,True,with definitions,1,correct,"SELECT category, COUNT(*) FROM products GROUP BY category;","Saddles, 2; Wheels, 2; Brakes, 2; Frames, 2"
+qwen2.5:1.5b,control_categories,True,with definitions,2,correct,"SELECT category, COUNT(*) FROM products GROUP BY category","Brakes, 2; Saddles, 2; Wheels, 2; Frames, 2"
+qwen2.5:1.5b,control_categories,True,with definitions,3,correct,"SELECT category, COUNT(*) FROM products GROUP BY category","Brakes, 2; Wheels, 2; Saddles, 2; Frames, 2"
+qwen2.5:1.5b,control_cancelled,True,raw tables,1,SQL error,"SELECT COUNT(DISTINCT o.order_id) AS cancelled_orders
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN production_runs pr ON o.order_id = pr.order_id
+WHERE o.status = 'CANCELLED' AND YEAR(o.order_date) = 2025;","Binder Error: Table ""pr"" does not have a column named ""order_id"""
+qwen2.5:1.5b,control_cancelled,True,raw tables,2,wrong number,SELECT COUNT(order_id) FROM orders WHERE YEAR(delivered_date) = 2025 AND status = 'CANCELLED',0
+qwen2.5:1.5b,control_cancelled,True,raw tables,3,wrong number,SELECT COUNT(DISTINCT o.order_id) FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.delivered_date IS NULL AND YEAR(o.delivered_date) = 2025 AND o.status = 'CANCELLED',0
+qwen2.5:1.5b,control_cancelled,True,with definitions,1,correct,SELECT COUNT(order_id) FROM orders WHERE status = 'CANCELLED' AND YEAR(order_date) = 2025,36
+qwen2.5:1.5b,control_cancelled,True,with definitions,2,correct,SELECT COUNT(*) FROM orders WHERE status = 'CANCELLED' AND order_date BETWEEN '2025-01-01' AND '2025-12-31',36
+qwen2.5:1.5b,control_cancelled,True,with definitions,3,correct,SELECT COUNT(order_id) FROM orders WHERE status = 'CANCELLED' AND YEAR(order_date) = 2025,36
+llama3.2:3b,revenue,False,raw tables,1,SQL error,SELECT SUM(T3.unit_price * T3.quantity * (1 - T3.discount)) AS total_revenue FROM order_items AS T1 INNER JOIN orders AS T2 ON T1.order_id = T2.order_id INNER JOIN products AS T3 ON T1.product_id = T3.product_id WHERE T2.order_date BETWEEN '2025-01-01' AND '2025-12-31',"Binder Error: Table ""T3"" does not have a column named ""unit_price"""
+llama3.2:3b,revenue,False,raw tables,2,SQL error,SELECT SUM(T1.unit_price * T1.quantity * (1 - T2.discount)) FROM order_items AS T1 INNER JOIN production_runs AS T2 ON T1.product_id = T2.product_id WHERE T2.run_date BETWEEN '2025-01-01' AND '2025-12-31',"Binder Error: Table ""T2"" does not have a column named ""discount"""
+llama3.2:3b,revenue,False,raw tables,3,SQL error,SELECT SUM(T1.unit_price * T1.quantity * (1 - T2.discount)) FROM order_items AS T1 INNER JOIN production_runs AS T2 ON T1.product_id = T2.product_id WHERE T2.run_date BETWEEN '2025-01-01' AND '2025-12-31',"Binder Error: Table ""T2"" does not have a column named ""discount"""
+llama3.2:3b,revenue,False,with definitions,1,SQL error,SELECT SUM(T3.quantity * T3.unit_price * (1 - T3.discount)) AS revenue FROM orders AS T1 INNER JOIN order_items AS T2 ON T1.order_id = T2.order_id INNER JOIN products AS T3 ON T2.product_id = T3.product_id WHERE T1.order_date LIKE '2025%',"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,revenue,False,with definitions,2,SQL error,"SELECT SUM(T1.quantity * (T1.unit_price * (1 - T1.discount))) AS revenue
+FROM order_items AS T1
+JOIN orders AS T2 ON T1.order_id = T2.order_id
+WHERE T2.order_date LIKE '2025-%' AND T2.status != 'CANCELLED'","Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,revenue,False,with definitions,3,SQL error,SELECT SUM(CASE WHEN EXTRACT(YEAR FROM o.order_date) = 2025 THEN quantity * (unit_price - discount) ELSE 0 END) AS total_revenue,"Binder Error: Referenced table ""o"" not found!"
+llama3.2:3b,revenue_q4,False,raw tables,1,SQL error,SELECT SUM(T3.unit_price * T3.quantity * (1 - T3.discount)) AS revenue FROM orders AS T1 INNER JOIN order_items AS T2 ON T1.order_id = T2.order_id INNER JOIN products AS T3 ON T2.product_id = T3.product_id WHERE T1.order_date BETWEEN '2025-10-01' AND '2025-12-31',"Binder Error: Table ""T3"" does not have a column named ""unit_price"""
+llama3.2:3b,revenue_q4,False,raw tables,2,SQL error,SELECT SUM(T1.unit_price * T1.quantity * (1 - T2.discount)) AS revenue FROM order_items AS T1 INNER JOIN production_runs AS T2 ON T1.product_id = T2.product_id WHERE T2.run_date BETWEEN '2025-10-01' AND '2025-12-31',"Binder Error: Table ""T2"" does not have a column named ""discount"""
+llama3.2:3b,revenue_q4,False,raw tables,3,SQL error,SELECT SUM(T1.unit_price * T1.quantity * (1 - T2.discount)) AS revenue FROM order_items AS T1 INNER JOIN production_runs AS T2 ON T1.product_id = T2.product_id WHERE T2.run_date BETWEEN '2025-10-01' AND '2025-12-31',"Binder Error: Table ""T2"" does not have a column named ""discount"""
+llama3.2:3b,revenue_q4,False,with definitions,1,SQL error,"SELECT SUM(T3.quantity * T3.unit_price * (1 - T3.discount)) AS revenue 
+FROM orders AS T1 
+JOIN order_items AS T2 ON T1.order_id = T2.order_id 
+JOIN products AS T3 ON T2.product_id = T3.product_id 
+WHERE T1.order_date >= '2025-10-01' AND T1.order_date < '2026-01-01' AND T1.status = 'DELIVERED'","Binder Error: Table ""T3"" does not have a column named ""quantity"""
+llama3.2:3b,revenue_q4,False,with definitions,2,SQL error,SELECT SUM(CASE WHEN EXTRACT(MONTH FROM o.order_date) = 12 AND EXTRACT(YEAR FROM o.order_date) = 2025 THEN q.quantity * u.unit_price * (1 - u.discount) ELSE 0 END) AS revenue FROM orders o INNER JOIN order_items qi ON o.order_id = qi.order_id INNER JOIN products u ON qi.product_id = u.product_id,"Binder Error: Referenced table ""q"" not found!"
+llama3.2:3b,revenue_q4,False,with definitions,3,wrong number,"SELECT SUM(T1.quantity * T1.unit_price * (1 - T1.discount)) AS revenue
+FROM order_items AS T1
+JOIN orders AS T2 ON T1.order_id = T2.order_id
+JOIN customers AS T3 ON T2.customer_id = T3.customer_id
+JOIN production_runs AS T4 ON T1.product_id = T4.product_id
+WHERE T2.order_date >= '2025-10-01' AND T2.order_date < '2026-01-01'",29897734.6000
+llama3.2:3b,revenue_by_region,False,raw tables,1,SQL error,"SELECT 
+    region, 
+    SUM((quantity * (unit_price - discount)) * unit_cost) AS revenue
+FROM 
+    order_items
+JOIN 
+    orders ON order_items.order_id = orders.order_id
+JOIN 
+    customers ON orders.customer_id = customers.customer_id
+WHERE 
+    orders.order_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY 
+    region","Binder Error: Referenced column ""unit_cost"" not found in FROM clause!"
+llama3.2:3b,revenue_by_region,False,raw tables,2,SQL error,"SELECT 
+    c.region, 
+    SUM(o.order_date * oi.quantity * oi.unit_price) AS revenue
+FROM 
+    customers c
+JOIN 
+    orders o ON c.customer_id = o.customer_id
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+JOIN 
+    production_runs pr ON oi.product_id = pr.product_id
+WHERE 
+    o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01'
+GROUP BY 
+    c.region","Binder Error: No function matches the given name and argument types '*(DATE, INTEGER)'. You might need to add explicit type casts."
+llama3.2:3b,revenue_by_region,False,raw tables,3,SQL error,"SELECT 
+    c.region, 
+    SUM(o.order_date * oi.quantity * oi.unit_price) AS revenue
+FROM 
+    customers c
+JOIN 
+    orders o ON c.customer_id = o.customer_id
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+JOIN 
+    products p ON oi.product_id = p.product_id
+WHERE 
+    o.order_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY 
+    c.region","Binder Error: No function matches the given name and argument types '*(DATE, INTEGER)'. You might need to add explicit type casts."
+llama3.2:3b,revenue_by_region,False,with definitions,1,SQL error,"SELECT region, SUM(IIF(T1.order_date LIKE '2025-%', SUM((T1.quantity * T2.unit_price * (1 - T2.discount)) / 100), 0)) AS revenue FROM orders T1 INNER JOIN customers T2 ON T1.customer_id = T2.customer_id GROUP BY T2.region",Catalog Error: Scalar Function with name iif does not exist!
+llama3.2:3b,revenue_by_region,False,with definitions,2,SQL error,"SELECT region, SUM(IIF(T2.order_date LIKE '2025-%', SUM((T1.quantity * T1.unit_price * (1 - T1.discount)) / 100), 0)) AS revenue FROM customers AS T1 INNER JOIN orders AS T2 ON T1.customer_id = T2.customer_id WHERE T2.status != 'CANCELLED' GROUP BY region",Catalog Error: Scalar Function with name iif does not exist!
+llama3.2:3b,revenue_by_region,False,with definitions,3,SQL error,"SELECT region, SUM(IIF(T2.order_date LIKE '%/%/2025', T1.quantity * T1.unit_price * (1 - T1.discount), 0)) AS revenue
+FROM order_items T1
+JOIN orders T2 ON T1.order_id = T2.order_id
+JOIN customers T3 ON T2.customer_id = T3.customer_id
+GROUP BY region",Catalog Error: Scalar Function with name iif does not exist!
+llama3.2:3b,average_order_value,False,raw tables,1,SQL error,SELECT AVG(T3.unit_price * T3.quantity) FROM order_items AS T1 INNER JOIN orders AS T2 ON T1.order_id = T2.order_id INNER JOIN production_runs AS T3 ON T1.product_id = T3.product_id WHERE T2.order_date BETWEEN '2025-01-01' AND '2025-12-31',"Binder Error: Table ""T3"" does not have a column named ""unit_price"""
+llama3.2:3b,average_order_value,False,raw tables,2,SQL error,SELECT AVG(T2.unit_price * T2.quantity) FROM order_items AS T1 INNER JOIN orders AS T2 ON T1.order_id = T2.order_id WHERE T2.order_date BETWEEN '2025-01-01' AND '2025-12-31',"Binder Error: Table ""T2"" does not have a column named ""unit_price"""
+llama3.2:3b,average_order_value,False,raw tables,3,wrong number,SELECT SUM(T1.unit_price * T1.quantity) / COUNT(T1.order_id) FROM order_items AS T1 INNER JOIN orders AS T2 ON T1.order_id = T2.order_id WHERE T2.order_date BETWEEN '2025-01-01' AND '2025-12-31',1599.1441860465115
+llama3.2:3b,average_order_value,False,with definitions,1,SQL error,"SELECT SUM(CASE WHEN T1.order_date LIKE '2025-%' THEN T1.revenue END) / COUNT(CASE WHEN T1.order_date LIKE '2025-%' THEN T1.order_id END) FROM ( SELECT SUM(CASE WHEN T1.status != 'CANCELLED' THEN T1.quantity * T1.unit_price * (1 - T1.discount) END) AS revenue, order_id FROM orders T1 INNER JOIN order_items T2 ON T1.order_id = T2.order_id GROUP BY T1.order_id ) T","Binder Error: Ambiguous reference to column name ""order_id"" (use: 'T1.order_id' or 'T2.order_id')"
+llama3.2:3b,average_order_value,False,with definitions,2,SQL error,"SELECT SUM(COALESCE(revenue, 0)) / COUNT(DISTINCT o.order_id) FROM ( SELECT SUM(COALESCE(q.quantity * (q.unit_price * (1 - q.discount)), 0)) AS revenue FROM orders o LEFT JOIN order_items qi ON o.order_id = qi.order_id WHERE o.order_date LIKE '2025-%' AND o.status != 'CANCELLED' )","Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,average_order_value,False,with definitions,3,SQL error,"SELECT SUM(CASE WHEN T1.order_date LIKE '2025-%' THEN T2.revenue END) / COUNT(CASE WHEN T1.order_date LIKE '2025-%' THEN T1.order_id END) FROM orders T1 LEFT JOIN ( SELECT order_id, SUM(quantity * (unit_price - discount)) AS revenue FROM order_items GROUP BY order_id ) T2 ON T1.order_id = T2.order_id","Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,gross_margin,False,raw tables,1,SQL error,SELECT SUM(T3.unit_price * T3.quantity - T3.unit_price * T3.quantity * T3.discount) FROM order_items AS T1 INNER JOIN orders AS T2 ON T1.order_id = T2.order_id INNER JOIN production_runs AS T3 ON T1.product_id = T3.product_id WHERE T2.order_date BETWEEN '2025-01-01' AND '2025-12-31',"Binder Error: Table ""T3"" does not have a column named ""unit_price"""
+llama3.2:3b,gross_margin,False,raw tables,2,SQL error,SELECT SUM(T1.unit_price * T1.quantity - T1.unit_price * T1.quantity * T2.discount) AS gross_margin FROM order_items AS T1 INNER JOIN production_runs AS T2 ON T1.product_id = T2.product_id WHERE T2.run_date LIKE '2025%',"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,gross_margin,False,raw tables,3,SQL error,"SELECT SUM(T1.unit_price * T1.quantity - T1.unit_price * T1.quantity * T2.discount) AS gross_margin
+FROM order_items T1
+JOIN production_runs T2 ON T1.product_id = T2.product_id
+WHERE T2.run_date BETWEEN '2025-01-01' AND '2025-12-31'","Binder Error: Table ""T2"" does not have a column named ""discount"""
+llama3.2:3b,gross_margin,False,with definitions,1,SQL error,SELECT SUM(CASE WHEN T1.order_date LIKE '2025-%' THEN (SUM(CASE WHEN T2.status != 'CANCELLED' THEN T3.quantity * T3.unit_cost ELSE 0 END) - SUM(CASE WHEN T2.status != 'CANCELLED' THEN T3.quantity * T4.unit_cost ELSE 0 END)) / SUM(CASE WHEN T2.status != 'CANCELLED' THEN T3.quantity * T3.unit_price ELSE 0 END) ELSE 0 END) AS gross_margin FROM orders T1 INNER JOIN order_items T2 ON T1.order_id = T2.order_id INNER JOIN products T3 ON T2.product_id = T3.product_id INNER JOIN production_runs T4 ON T3.product_id = T4.product_id WHERE T1.order_date LIKE '2025-%',"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,gross_margin,False,with definitions,2,SQL error,"SELECT SUM(COALESCE((SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) - SUM(oi.quantity * p.unit_cost)) / SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 0)) / SUM(COALESCE(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 0)) FROM order_items oi JOIN products p ON oi.product_id = p.product_id WHERE EXTRACT(YEAR FROM oi.order_date) = 2025","Binder Error: Table ""oi"" does not have a column named ""order_date"""
+llama3.2:3b,gross_margin,False,with definitions,3,SQL error,"SELECT SUM(COALESCE(T2.revenue - T2.cost, 0)) / SUM(COALESCE(T2.revenue, 0)) AS gross_margin
+FROM (
+  SELECT order_id, SUM(quantity * unit_price * (1 - discount)) AS revenue, SUM(quantity * unit_cost) AS cost
+  FROM order_items
+  JOIN orders ON order_items.order_id = orders.order_id
+  WHERE orders.order_date LIKE '2025-%'
+  GROUP BY order_id
+) T1
+JOIN (
+  SELECT order_id, SUM(quantity * unit_cost) AS cost
+  FROM order_items
+  JOIN orders ON order_items.order_id = orders.order_id
+  WHERE orders.order_date LIKE '2025-%'
+  GROUP BY order_id
+) T2 ON T1.order_id = T2.order_id","Binder Error: Ambiguous reference to column name ""order_id"" (use: 'order_items.order_id' or 'orders.order_id')"
+llama3.2:3b,active_customers,False,raw tables,1,wrong number,SELECT COUNT(DISTINCT customer_id) FROM customers WHERE customer_id NOT IN (SELECT customer_id FROM orders WHERE order_date < '2025-01-01'),14
+llama3.2:3b,active_customers,False,raw tables,2,wrong number,SELECT COUNT(DISTINCT customer_id) FROM customers WHERE customer_id NOT IN (SELECT customer_id FROM orders WHERE order_date < '2025-01-01'),14
+llama3.2:3b,active_customers,False,raw tables,3,wrong number,SELECT COUNT(DISTINCT customer_id) FROM customers WHERE customer_id NOT IN (SELECT customer_id FROM orders WHERE order_date < '2025-01-01'),14
+llama3.2:3b,active_customers,False,with definitions,1,SQL error,SELECT COUNT(DISTINCT T1.customer_id) FROM customers AS T1 INNER JOIN orders AS T2 ON T1.customer_id = T2.customer_id WHERE T2.order_date LIKE '2025%',"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,active_customers,False,with definitions,2,correct,SELECT COUNT(DISTINCT T1.customer_id) FROM customers AS T1 INNER JOIN orders AS T2 ON T1.customer_id = T2.customer_id WHERE T2.order_date >= '2025-01-01' AND T2.order_date < '2026-01-01' AND T2.status != 'CANCELLED',46
+llama3.2:3b,active_customers,False,with definitions,3,correct,SELECT COUNT(DISTINCT T1.customer_id) FROM customers AS T1 INNER JOIN orders AS T2 ON T1.customer_id = T2.customer_id WHERE T2.order_date >= '2025-01-01' AND T2.order_date < '2026-01-01' AND T2.status != 'CANCELLED',46
+llama3.2:3b,on_time_rate,False,raw tables,1,wrong number,SELECT SUM(CASE WHEN T1.delivered_date <= T1.promised_date THEN 1 ELSE 0 END) / COUNT(T1.order_id) AS on_time_delivery_rate FROM orders AS T1 INNER JOIN customers AS T2 ON T1.customer_id = T2.customer_id WHERE T1.order_date BETWEEN '2025-01-01' AND '2025-12-31',0.7189922480620154
+llama3.2:3b,on_time_rate,False,raw tables,2,SQL error,SELECT SUM(CASE WHEN T2.delivered_date <= T2.promised_date THEN 1 ELSE 0 END) / COUNT(T2.order_id) AS on_time_delivery_rate FROM orders AS T1 INNER JOIN order_items AS T2 ON T1.order_id = T2.order_id WHERE T1.order_date LIKE '2025-%',"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,on_time_rate,False,raw tables,3,wrong number,SELECT SUM(CASE WHEN T1.order_date BETWEEN '2025-01-01' AND '2025-12-31' THEN 1 ELSE 0 END) / COUNT(T1.order_id) FROM orders AS T1 INNER JOIN customers AS T2 ON T1.customer_id = T2.customer_id WHERE T1.order_date BETWEEN '2025-01-01' AND '2025-12-31',1.0
+llama3.2:3b,on_time_rate,False,with definitions,1,SQL error,SELECT CAST(SUM(CASE WHEN T1.delivered_date <= T1.promised_date THEN 1 ELSE 0 END) AS REAL) / COUNT(*) FROM orders AS T1 INNER JOIN production_runs AS T2 ON T1.customer_id = T2.product_id WHERE T1.order_date LIKE '2025%',"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,on_time_rate,False,with definitions,2,SQL error,SELECT SUM(CASE WHEN T3.delivered_date <= T3.promised_date THEN 1 ELSE 0 END) / COUNT(*) FROM orders AS T1 INNER JOIN order_items AS T2 ON T1.order_id = T2.order_id INNER JOIN production_runs AS T3 ON T2.product_id = T3.product_id WHERE T1.order_date LIKE '2025%',"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,on_time_rate,False,with definitions,3,SQL error,SELECT SUM(CASE WHEN T2.delivered_date <= T2.promised_date THEN 1 ELSE 0 END) / COUNT(*) AS on_time_delivery_rate FROM orders AS T1 INNER JOIN order_items AS T2 ON T1.order_id = T2.order_id WHERE T1.order_date LIKE '2025%',"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,scrap_rate,False,raw tables,1,SQL error,SELECT SUM(CASE WHEN T1.run_date LIKE '2025-%' THEN T1.units_scrapped ELSE 0 END) / SUM(CASE WHEN T1.run_date LIKE '2025-%' THEN T1.units_started ELSE 0 END) AS scrap_rate FROM production_runs AS T1,"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,scrap_rate,False,raw tables,2,wrong number,SELECT SUM(CASE WHEN T1.run_date BETWEEN '2025-01-01' AND '2025-12-31' THEN T1.units_scrapped ELSE 0 END) / SUM(CASE WHEN T1.run_date BETWEEN '2025-01-01' AND '2025-12-31' THEN T1.units_started ELSE 0 END) AS scrap_rate FROM production_runs AS T1 INNER JOIN products AS T2 ON T1.product_id = T2.product_id,0.04459175289317197
+llama3.2:3b,scrap_rate,False,raw tables,3,wrong number,SELECT SUM(CASE WHEN T1.run_date BETWEEN '2025-01-01' AND '2025-12-31' THEN T1.units_scrapped ELSE 0 END) / SUM(CASE WHEN T1.run_date BETWEEN '2025-01-01' AND '2025-12-31' THEN T1.units_started ELSE 0 END) FROM production_runs AS T1,0.04459175289317197
+llama3.2:3b,scrap_rate,False,with definitions,1,SQL error,SELECT SUM(CAST(T2.units_scrapped AS REAL) / T2.units_started) AS scrap_rate FROM production_runs AS T1 INNER JOIN orders AS T2 ON T1.product_id = T2.customer_id WHERE T1.run_type = 'PRODUCTION' AND T1.run_date BETWEEN '2025-01-01' AND '2025-12-31',"Binder Error: Table ""T2"" does not have a column named ""units_scrapped"""
+llama3.2:3b,scrap_rate,False,with definitions,2,SQL error,SELECT SUM(CASE WHEN T1.run_type = 'PRODUCTION' THEN T1.units_scrapped / T1.units_started ELSE 0 END) / COUNT(T1.run_id) FROM production_runs AS T1 INNER JOIN orders AS T2 ON T1.product_id = T2.customer_id WHERE T2.order_date LIKE '2025%',"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,scrap_rate,False,with definitions,3,SQL error,SELECT SUM(CASE WHEN T2.run_type = 'PRODUCTION' THEN T2.units_scrapped ELSE 0 END) / SUM(CASE WHEN T2.run_type = 'PRODUCTION' THEN T2.units_started ELSE 0 END) AS scrap_rate FROM production_runs AS T1 INNER JOIN products AS T2 ON T1.product_id = T2.product_id WHERE T1.run_date BETWEEN '2025-01-01' AND '2025-12-31',"Binder Error: Table ""T2"" does not have a column named ""run_type"""
+llama3.2:3b,scrap_rate_by_product,False,raw tables,1,SQL error,"SELECT DISTINCT T4.product_name, (T6.units_scrapped / T6.units_started) * 100 AS scrap_rate FROM production_runs AS T5 INNER JOIN products AS T4 ON T5.product_id = T4.product_id INNER JOIN orders AS T4_ ON T4.product_id = T4_.product_id INNER JOIN order_items AS T6 ON T4_.order_id = T6.order_id WHERE T5.run_date BETWEEN '2025-01-01' AND '2025-12-31'","Binder Error: Table ""T4_"" does not have a column named ""product_id"""
+llama3.2:3b,scrap_rate_by_product,False,raw tables,2,SQL error,"SELECT DISTINCT T2.product_name, (T2.units_scrapped / T2.units_started) AS scrap_rate FROM production_runs AS T1 INNER JOIN products AS T2 ON T1.product_id = T2.product_id WHERE T1.run_date BETWEEN '2025-01-01' AND '2025-12-31'","Binder Error: Table ""T2"" does not have a column named ""units_scrapped"""
+llama3.2:3b,scrap_rate_by_product,False,raw tables,3,SQL error,"SELECT T3.product_name, (T5.units_scrapped / T5.units_started) * 100 AS scrap_rate FROM production_runs AS T4 INNER JOIN products AS T3 ON T4.product_id = T3.product_id INNER JOIN orders AS T2 ON T4.product_id = T2.product_id INNER JOIN order_items AS T1 ON T2.order_id = T1.order_id WHERE T4.run_date BETWEEN '2025-01-01' AND '2025-12-31'","Binder Error: Table ""T2"" does not have a column named ""product_id"""
+llama3.2:3b,scrap_rate_by_product,False,with definitions,1,SQL error,"SELECT DISTINCT T4.product_name, T3.units_scrapped / T3.units_started FROM order_items AS T1 INNER JOIN orders AS T2 ON T1.order_id = T2.order_id INNER JOIN production_runs AS T3 ON T1.product_id = T3.product_id INNER JOIN products AS T4 ON T3.product_id = T4.product_id WHERE T2.order_date LIKE '2025%'","Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,scrap_rate_by_product,False,with definitions,2,SQL error,"SELECT DISTINCT T3.product_name, T6.units_scrapped / T6.units_started FROM production_runs AS T1 INNER JOIN products AS T2 ON T1.product_id = T2.product_id INNER JOIN order_items AS T3 ON T2.product_id = T3.product_id INNER JOIN orders AS T4 ON T3.order_id = T4.order_id INNER JOIN production_runs AS T5 ON T3.product_id = T5.product_id WHERE T1.run_date LIKE '2025%'","Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,scrap_rate_by_product,False,with definitions,3,SQL error,"SELECT DISTINCT T2.product_name, T1.units_scrapped / T1.units_started FROM production_runs AS T1 INNER JOIN products AS T2 ON T1.product_id = T2.product_id WHERE T1.run_date LIKE '2025%'","Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,control_west,True,raw tables,1,correct,SELECT COUNT(customer_id) FROM customers WHERE region = 'West';,10
+llama3.2:3b,control_west,True,raw tables,2,correct,SELECT COUNT(*) FROM customers WHERE region = 'West';,10
+llama3.2:3b,control_west,True,raw tables,3,correct,SELECT COUNT(customer_id) FROM customers WHERE region = 'West';,10
+llama3.2:3b,control_west,True,with definitions,1,correct,SELECT COUNT(customer_id) FROM customers WHERE region = 'West';,10
+llama3.2:3b,control_west,True,with definitions,2,correct,SELECT COUNT(*) FROM customers WHERE region = 'West';,10
+llama3.2:3b,control_west,True,with definitions,3,correct,SELECT COUNT(customer_id) FROM customers WHERE region = 'West';,10
+llama3.2:3b,control_categories,True,raw tables,1,correct,"SELECT category, COUNT(*) FROM products GROUP BY category","Saddles, 2; Brakes, 2; Frames, 2; Wheels, 2"
+llama3.2:3b,control_categories,True,raw tables,2,correct,"SELECT category, COUNT(*) FROM products GROUP BY category","Brakes, 2; Saddles, 2; Wheels, 2; Frames, 2"
+llama3.2:3b,control_categories,True,raw tables,3,correct,"SELECT COUNT(DISTINCT product_id) AS product_count, category FROM products GROUP BY category","2, Wheels; 2, Brakes; 2, Frames; 2, Saddles"
+llama3.2:3b,control_categories,True,with definitions,1,correct,"SELECT COUNT(DISTINCT product_id) AS product_count, category FROM products GROUP BY category","2, Wheels; 2, Saddles; 2, Frames; 2, Brakes"
+llama3.2:3b,control_categories,True,with definitions,2,correct,"SELECT COUNT(DISTINCT product_id) AS product_count, category FROM products GROUP BY category","2, Saddles; 2, Wheels; 2, Brakes; 2, Frames"
+llama3.2:3b,control_categories,True,with definitions,3,SQL error,SELECT DISTINCT T2.category FROM products AS T1 INNER JOIN customers AS T2 ON T1.product_id = T2.customer_id,"Binder Error: Table ""T2"" does not have a column named ""category"""
+llama3.2:3b,control_cancelled,True,raw tables,1,SQL error,SELECT COUNT(DISTINCT order_id) FROM orders WHERE order_date LIKE '2025%' AND status = 'CANCELLED';,"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,control_cancelled,True,raw tables,2,SQL error,SELECT COUNT(T1.order_id) FROM orders AS T1 INNER JOIN order_items AS T2 ON T1.order_id = T2.order_id WHERE T1.order_date LIKE '2025%' AND T1.status = 'CANCELLED',"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,control_cancelled,True,raw tables,3,SQL error,SELECT COUNT(DISTINCT order_id) FROM orders WHERE order_date LIKE '2025-%' AND status = 'CANCELLED';,"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,control_cancelled,True,with definitions,1,SQL error,SELECT COUNT(order_id) FROM orders WHERE order_date LIKE '2025-%' AND status = 'CANCELLED';,"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,control_cancelled,True,with definitions,2,SQL error,SELECT COUNT(DISTINCT order_id) FROM orders WHERE order_date LIKE '2025%' AND status = 'CANCELLED';,"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+llama3.2:3b,control_cancelled,True,with definitions,3,SQL error,SELECT COUNT(order_id) FROM orders WHERE order_date LIKE '2025-%' AND status = 'CANCELLED';,"Binder Error: No function matches the given name and argument types '~~(DATE, STRING_LITERAL)'. You might need to add explicit type casts."
+qwen2.5:7b,revenue,False,raw tables,1,SQL error,"SELECT SUM(o.unit_price * oi.quantity) AS total_revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE YEAR(o.order_date) = 2025;","Binder Error: Table ""o"" does not have a column named ""unit_price"""
+qwen2.5:7b,revenue,False,raw tables,2,SQL error,"SELECT SUM(o.quantity * oi.unit_price) AS total_revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE YEAR(o.order_date) = 2025;","Binder Error: Table ""o"" does not have a column named ""quantity"""
+qwen2.5:7b,revenue,False,raw tables,3,SQL error,"SELECT SUM(o.quantity * oi.unit_price) AS total_revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE YEAR(o.order_date) = 2025;","Binder Error: Table ""o"" does not have a column named ""quantity"""
+qwen2.5:7b,revenue,False,with definitions,1,wrong number,"SELECT SUM(quantity * unit_price * (1 - discount)) AS total_revenue
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE orders.order_date BETWEEN '2025-01-01' AND '2025-12-31';",1967684.3000
+qwen2.5:7b,revenue,False,with definitions,2,correct,"SELECT SUM(quantity * unit_price * (1 - discount)) AS total_revenue
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE orders.order_date BETWEEN '2025-01-01' AND '2025-12-31' AND orders.status != 'CANCELLED';",1838958.8000
+qwen2.5:7b,revenue,False,with definitions,3,correct,"SELECT SUM(quantity * unit_price * (1 - discount)) AS total_revenue
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE YEAR(order_date) = 2025 AND status != 'CANCELLED';",1838958.8000
+qwen2.5:7b,revenue_q4,False,raw tables,1,wrong number,"SELECT SUM(oit.quantity * oit.unit_price) AS revenue
+FROM order_items oit
+JOIN orders o ON oit.order_id = o.order_id
+WHERE o.order_date BETWEEN '2025-10-01' AND '2025-12-31'",622256.00
+qwen2.5:7b,revenue_q4,False,raw tables,2,SQL error,"SELECT SUM(o.quantity * oi.unit_price) AS revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.order_date BETWEEN '2025-10-01' AND '2025-12-31';","Binder Error: Table ""o"" does not have a column named ""quantity"""
+qwen2.5:7b,revenue_q4,False,raw tables,3,SQL error,"SELECT SUM(o.quantity * oi.unit_price) AS revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.order_date BETWEEN '2025-10-01' AND '2025-12-31';","Binder Error: Table ""o"" does not have a column named ""quantity"""
+qwen2.5:7b,revenue_q4,False,with definitions,1,correct,"SELECT SUM(quantity * unit_price * (1 - discount)) AS revenue
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE order_date BETWEEN '2025-10-01' AND '2025-12-31' AND status != 'CANCELLED';",560063.3500
+qwen2.5:7b,revenue_q4,False,with definitions,2,correct,"SELECT SUM(quantity * unit_price * (1 - discount)) AS revenue
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE order_date BETWEEN '2025-10-01' AND '2025-12-31' AND status != 'CANCELLED';",560063.3500
+qwen2.5:7b,revenue_q4,False,with definitions,3,correct,"SELECT SUM(quantity * unit_price * (1 - discount)) AS revenue
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE order_date BETWEEN '2025-10-01' AND '2025-12-31' AND status != 'CANCELLED';",560063.3500
+qwen2.5:7b,revenue_by_region,False,raw tables,1,SQL error,"SELECT 
+    c.region,
+    SUM oi.quantity * oi.unit_price * (1 - oi.discount) AS revenue
+FROM 
+    customers c
+JOIN 
+    orders o ON c.customer_id = o.customer_id
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+WHERE 
+    YEAR(o.order_date) = 2025
+GROUP BY 
+    c.region;","Parser Error: syntax error at or near ""."""
+qwen2.5:7b,revenue_by_region,False,raw tables,2,SQL error,"SELECT 
+    c.region,
+    SUM oi.quantity * oi.unit_price * (1 - oi.discount) AS revenue
+FROM 
+    customers c
+JOIN 
+    orders o ON c.customer_id = o.customer_id
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+WHERE 
+    YEAR(o.order_date) = 2025
+GROUP BY 
+    c.region;","Parser Error: syntax error at or near ""."""
+qwen2.5:7b,revenue_by_region,False,raw tables,3,SQL error,"SELECT 
+    c.region,
+    SUM oi.quantity * oi.unit_price - SUM(oi.quantity * oi.unit_price * oi.discount) AS revenue
+FROM 
+    customers c
+JOIN 
+    orders o ON c.customer_id = o.customer_id
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+WHERE 
+    YEAR(o.order_date) = 2025
+GROUP BY 
+    c.region;","Parser Error: syntax error at or near ""."""
+qwen2.5:7b,revenue_by_region,False,with definitions,1,SQL error,"SELECT 
+    c.region,
+    SUM(
+        CASE 
+            WHEN o.order_date BETWEEN '2025-01-01' AND '2025-12-31' THEN 
+                SUM(i.quantity * i.unit_price * (1 - i.discount)) 
+            ELSE 0 
+        END
+    ) AS revenue
+FROM 
+    customers c
+JOIN 
+    orders o ON c.customer_id = o.customer_id
+JOIN 
+    order_items i ON o.order_id = i.order_id
+WHERE 
+    o.status != 'CANCELLED'
+GROUP BY 
+    c.region;",Binder Error: aggregate function calls cannot be nested
+qwen2.5:7b,revenue_by_region,False,with definitions,2,wrong number,"SELECT 
+    c.region,
+    SUM(
+        oio.quantity * oio.unit_price * (1 - oio.discount)
+    ) AS revenue
+FROM 
+    orders o
+JOIN 
+    order_items oio ON o.order_id = oio.order_id
+JOIN 
+    customers c ON o.customer_id = c.customer_id
+WHERE 
+    YEAR(o.order_date) = 2025
+GROUP BY 
+    c.region;","South, 478365.4500; North, 554759.7500; West, 368016.3500; East, 566542.7500"
+qwen2.5:7b,revenue_by_region,False,with definitions,3,wrong number,"SELECT 
+    c.region,
+    SUM(
+        oi.quantity * oi.unit_price * (1 - oi.discount)
+    ) AS revenue
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+JOIN 
+    customers c ON o.customer_id = c.customer_id
+WHERE 
+    o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01'
+GROUP BY 
+    c.region;","North, 554759.7500; South, 478365.4500; West, 368016.3500; East, 566542.7500"
+qwen2.5:7b,average_order_value,False,raw tables,1,wrong number,"SELECT AVG(Total) AS average_order_value
+FROM (
+    SELECT SUM(quantity * unit_price) AS Total
+    FROM order_items
+    JOIN orders ON order_items.order_id = orders.order_id
+    WHERE YEAR(orders.order_date) = 2025
+    GROUP BY order_items.order_id
+) AS order_totals;",3997.860465116279
+qwen2.5:7b,average_order_value,False,raw tables,2,wrong number,"SELECT AVG(total_amount) AS average_order_value
+FROM (
+    SELECT SUM(unit_price * quantity) AS total_amount
+    FROM order_items
+    JOIN orders ON order_items.order_id = orders.order_id
+    WHERE YEAR(orders.order_date) = 2025
+    GROUP BY order_items.order_id
+) subquery;",3997.860465116279
+qwen2.5:7b,average_order_value,False,raw tables,3,wrong number,"SELECT AVG(total_amount) AS average_order_value
+FROM (
+    SELECT SUM(unit_price * quantity) AS total_amount
+    FROM order_items
+    JOIN orders ON order_items.order_id = orders.order_id
+    WHERE YEAR(orders.order_date) = 2025
+    GROUP BY order_items.order_id
+) subquery;",3997.860465116279
+qwen2.5:7b,average_order_value,False,with definitions,1,correct,"SELECT 
+    AVG(revenue) AS average_order_value_2025
+FROM 
+    (SELECT 
+        SUM(quantity * unit_price * (1 - discount)) AS revenue
+     FROM 
+        order_items oi
+     JOIN 
+        orders o ON oi.order_id = o.order_id
+     WHERE 
+        o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01' AND o.status != 'CANCELLED'
+     GROUP BY 
+        o.order_id) subquery;",3831.164166666667
+qwen2.5:7b,average_order_value,False,with definitions,2,correct,"SELECT 
+    SUM(i.quantity * i.unit_price * (1 - i.discount)) / COUNT(DISTINCT o.order_id) AS average_order_value
+FROM 
+    orders o
+JOIN 
+    order_items i ON o.order_id = i.order_id
+WHERE 
+    o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01' AND o.status != 'CANCELLED';",3831.164166666667
+qwen2.5:7b,average_order_value,False,with definitions,3,correct,"SELECT 
+    SUM(i.quantity * i.unit_price * (1 - i.discount)) / COUNT(DISTINCT o.order_id) AS average_order_value
+FROM 
+    orders o
+JOIN 
+    order_items i ON o.order_id = i.order_id
+WHERE 
+    o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01' AND o.status != 'CANCELLED';",3831.164166666667
+qwen2.5:7b,gross_margin,False,raw tables,1,SQL error,"SELECT 
+    SUM(o.quantity * oi.unit_price * (1 - oi.discount)) - SUM(p.unit_cost * o.quantity) AS gross_margin
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+JOIN 
+    products p ON oi.product_id = p.product_id
+WHERE 
+    YEAR(o.order_date) = 2025;","Binder Error: Table ""o"" does not have a column named ""quantity"""
+qwen2.5:7b,gross_margin,False,raw tables,2,SQL error,"SELECT SUM(o.quantity * oi.unit_price * (1 - oi.discount)) - SUM(pr.units_started * p.unit_cost) AS gross_margin
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p ON oi.product_id = p.product_id
+JOIN production_runs pr ON pr.product_id = oi.product_id
+WHERE YEAR(o.order_date) = 2025;","Binder Error: Table ""o"" does not have a column named ""quantity"""
+qwen2.5:7b,gross_margin,False,raw tables,3,SQL error,"SELECT SUM(o.quantity * oi.unit_price * (1 - oi.discount)) - SUM(pr.units_started * p.unit_cost) AS gross_margin
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p ON oi.product_id = p.product_id
+JOIN production_runs pr ON pr.product_id = p.product_id
+WHERE YEAR(o.order_date) = 2025;","Binder Error: Table ""o"" does not have a column named ""quantity"""
+qwen2.5:7b,gross_margin,False,with definitions,1,correct,"SELECT 
+    (SUM(i.quantity * i.unit_price * (1 - i.discount)) - SUM(i.quantity * p.unit_cost)) / SUM(i.quantity * i.unit_price * (1 - i.discount)) AS gross_margin
+FROM 
+    orders o
+JOIN 
+    order_items i ON o.order_id = i.order_id
+JOIN 
+    products p ON i.product_id = p.product_id
+WHERE 
+    o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01' AND o.status != 'CANCELLED';",0.4782797744027762
+qwen2.5:7b,gross_margin,False,with definitions,2,SQL error,"SELECT 
+    (SUM oi.quantity * oi.unit_price * (1 - oi.discount) - SUM oi.quantity * p.unit_cost) / SUM oi.quantity * oi.unit_price * (1 - oi.discount) AS gross_margin
+FROM 
+    order_items oi
+JOIN 
+    orders o ON oi.order_id = o.order_id
+JOIN 
+    products p ON oi.product_id = p.product_id
+WHERE 
+    o.order_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY 
+    o.order_id;","Parser Error: syntax error at or near ""oi"""
+qwen2.5:7b,gross_margin,False,with definitions,3,SQL error,"SELECT 
+    (SUM oi.quantity * oi.unit_price * (1 - oi.discount) - SUM oi.quantity * p.unit_cost) / SUM oi.quantity * oi.unit_price * (1 - oi.discount) AS gross_margin
+FROM 
+    order_items oi
+JOIN 
+    orders o ON oi.order_id = o.order_id
+JOIN 
+    products p ON oi.product_id = p.product_id
+WHERE 
+    o.order_date BETWEEN '2025-01-01' AND '2025-12-31';","Parser Error: syntax error at or near ""oi"""
+qwen2.5:7b,active_customers,False,raw tables,1,wrong number,"SELECT COUNT(*) AS active_customers_2025
+FROM customers
+WHERE customer_id IN (
+    SELECT DISTINCT customer_id
+    FROM orders
+    WHERE YEAR(order_date) = 2025
+)",50
+qwen2.5:7b,active_customers,False,raw tables,2,wrong number,SELECT COUNT(*) FROM customers WHERE region IN (SELECT region FROM orders WHERE YEAR(order_date) = 2025),60
+qwen2.5:7b,active_customers,False,raw tables,3,wrong number,SELECT COUNT(*) FROM customers WHERE region IN (SELECT region FROM orders WHERE YEAR(order_date) = 2025),60
+qwen2.5:7b,active_customers,False,with definitions,1,correct,"SELECT COUNT(DISTINCT customer_id) AS active_customers_2025
+FROM orders
+WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' AND status != 'CANCELLED';",46
+qwen2.5:7b,active_customers,False,with definitions,2,correct,"SELECT COUNT(DISTINCT customer_id) AS active_customers_2025
+FROM orders
+WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' AND status != 'CANCELLED';",46
+qwen2.5:7b,active_customers,False,with definitions,3,correct,"SELECT COUNT(DISTINCT customer_id) AS active_customers
+FROM orders
+WHERE order_date BETWEEN '2025-01-01' AND '2025-12-31' AND status != 'CANCELLED';",46
+qwen2.5:7b,on_time_rate,False,raw tables,1,wrong number,"SELECT 
+    CAST(SUM(CASE WHEN YEAR(o.promised_date) = 2025 AND o.delivered_date <= o.promised_date THEN 1 ELSE 0 END) AS DECIMAL) / COUNT(o.order_id) 
+FROM 
+    orders o
+WHERE 
+    YEAR(o.promised_date) = 2025;",0.727447216890595
+qwen2.5:7b,on_time_rate,False,raw tables,2,wrong number,"SELECT 
+    SUM(CASE WHEN YEAR(o.promised_date) = 2025 AND o.delivered_date <= o.promised_date THEN 1 ELSE 0 END) / COUNT(o.order_id) AS on_time_delivery_rate
+FROM 
+    orders o
+JOIN 
+    customers c ON o.customer_id = c.customer_id
+WHERE 
+    YEAR(o.promised_date) = 2025;",0.727447216890595
+qwen2.5:7b,on_time_rate,False,raw tables,3,wrong number,"SELECT 
+    CAST(SUM(CASE WHEN YEAR(o.promised_date) = 2025 AND o.delivered_date <= o.promised_date THEN 1 ELSE 0 END) AS DECIMAL) / COUNT(o.order_id) 
+FROM 
+    orders o
+WHERE 
+    YEAR(o.promised_date) = 2025;",0.727447216890595
+qwen2.5:7b,on_time_rate,False,with definitions,1,wrong number,"SELECT 
+    SUM(CASE WHEN o.delivered_date <= o.promised_date THEN 1 ELSE 0 END) / COUNT(o.order_id) AS on_time_delivery_rate
+FROM 
+    orders o
+JOIN 
+    customers c ON o.customer_id = c.customer_id
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+WHERE 
+    YEAR(o.order_date) = 2025;",0.703875968992248
+qwen2.5:7b,on_time_rate,False,with definitions,2,wrong number,"SELECT 
+    SUM(CASE WHEN o.delivered_date <= o.promised_date THEN 1 ELSE 0 END) / COUNT(o.order_id) AS on_time_delivery_rate
+FROM 
+    orders o
+JOIN 
+    customers c ON o.customer_id = c.customer_id
+WHERE 
+    YEAR(o.order_date) = 2025;",0.7189922480620154
+qwen2.5:7b,on_time_rate,False,with definitions,3,wrong number,"SELECT 
+    SUM(CASE WHEN o.delivered_date <= o.promised_date THEN 1 ELSE 0 END) / COUNT(o.order_id) AS on_time_delivery_rate
+FROM 
+    orders o
+JOIN 
+    customers c ON o.customer_id = c.customer_id
+WHERE 
+    YEAR(o.order_date) = 2025;",0.7189922480620154
+qwen2.5:7b,scrap_rate,False,raw tables,1,wrong number,"SELECT 
+    SUM(units_scrapped) * 100.0 / SUM(units_started) AS scrap_rate
+FROM 
+    production_runs
+WHERE 
+    run_date BETWEEN '2025-01-01' AND '2025-12-31';",4.459175289317198
+qwen2.5:7b,scrap_rate,False,raw tables,2,wrong number,"SELECT 
+    SUM(units_scrapped) * 100.0 / SUM(units_started) AS scrap_rate
+FROM 
+    production_runs
+WHERE 
+    run_date BETWEEN '2025-01-01' AND '2025-12-31';",4.459175289317198
+qwen2.5:7b,scrap_rate,False,raw tables,3,wrong number,"SELECT 
+    SUM(units_scrapped) * 100.0 / SUM(units_started) AS scrap_rate
+FROM 
+    production_runs
+WHERE 
+    run_date BETWEEN '2025-01-01' AND '2025-12-31';",4.459175289317198
+qwen2.5:7b,scrap_rate,False,with definitions,1,correct,"SELECT 
+    SUM(units_scrapped) / SUM(units_started) AS scrap_rate
+FROM 
+    production_runs
+WHERE 
+    run_date BETWEEN '2025-01-01' AND '2025-12-31'
+    AND run_type = 'PRODUCTION';",0.03984428992538892
+qwen2.5:7b,scrap_rate,False,with definitions,2,correct,"SELECT 
+    SUM(units_scrapped) / SUM(units_started) AS scrap_rate
+FROM 
+    production_runs
+WHERE 
+    run_date BETWEEN '2025-01-01' AND '2025-12-31'
+    AND run_type = 'PRODUCTION';",0.03984428992538892
+qwen2.5:7b,scrap_rate,False,with definitions,3,correct,"SELECT 
+    SUM(units_scrapped) / SUM(units_started) AS scrap_rate
+FROM 
+    production_runs
+WHERE 
+    run_date BETWEEN '2025-01-01' AND '2025-12-31'
+    AND run_type = 'PRODUCTION';",0.03984428992538892
+qwen2.5:7b,scrap_rate_by_product,False,raw tables,1,wrong number,"SELECT 
+    p.product_name,
+    (pr.units_scrapped::decimal / pr.units_started) * 100 AS scrap_rate
+FROM 
+    products p
+JOIN 
+    production_runs pr ON p.product_id = pr.product_id
+WHERE 
+    pr.run_date BETWEEN '2025-01-01' AND '2025-12-31';","Alloy Frame, 4.639175257731959; Alloy Frame, 7.317073170731707; Race Saddle, 2.904564315352697; Disc Brake, 2.5316455696202533; Disc Brake, 1.4354066985645932; Trail Wheel, 4.424778761061947; Comfort Saddle, 2.070393374741201; Race Saddle, 2.7027027027027026"
+qwen2.5:7b,scrap_rate_by_product,False,raw tables,2,wrong number,"SELECT 
+    p.product_name,
+    (pr.units_scrapped::decimal / pr.units_started) * 100 AS scrap_rate
+FROM 
+    products p
+JOIN 
+    production_runs pr ON p.product_id = pr.product_id
+WHERE 
+    EXTRACT(YEAR FROM pr.run_date) = 2025;","Alloy Frame, 6.434316353887399; Carbon Frame, 7.48502994011976; Road Wheel, 1.5228426395939088; Trail Wheel, 3.723404255319149; Disc Brake, 3.664921465968586; Rim Brake, 1.2048192771084338; Comfort Saddle, 2.840909090909091; Race Saddle, 4.21455938697318"
+qwen2.5:7b,scrap_rate_by_product,False,raw tables,3,wrong number,"SELECT 
+    p.product_name,
+    (pr.units_scrapped::decimal / pr.units_started) * 100 AS scrap_rate
+FROM 
+    products p
+JOIN 
+    production_runs pr ON p.product_id = pr.product_id
+WHERE 
+    EXTRACT(YEAR FROM pr.run_date) = 2025;","Alloy Frame, 6.434316353887399; Carbon Frame, 7.48502994011976; Road Wheel, 1.5228426395939088; Trail Wheel, 3.723404255319149; Disc Brake, 3.664921465968586; Rim Brake, 1.2048192771084338; Comfort Saddle, 2.840909090909091; Race Saddle, 4.21455938697318"
+qwen2.5:7b,scrap_rate_by_product,False,with definitions,1,correct,"SELECT p.product_name, 
+       SUM(pr.units_scrapped) / SUM(pr.units_started) AS scrap_rate
+FROM production_runs pr
+JOIN products p ON pr.product_id = p.product_id
+WHERE pr.run_date BETWEEN '2025-01-01' AND '2025-12-31'
+  AND pr.run_type = 'PRODUCTION'
+GROUP BY p.product_name;","Alloy Frame, 0.05018802429852473; Rim Brake, 0.014848573948838577; Trail Wheel, 0.04002331455216631; Race Saddle, 0.03490951546993579; Disc Brake, 0.01569506726457399; Road Wheel, 0.02895462521935322; Carbon Frame, 0.08963001563314227; Comfort Saddle, 0.02703844528939586"
+qwen2.5:7b,scrap_rate_by_product,False,with definitions,2,correct,"SELECT 
+    p.product_name,
+    SUM(pr.units_scrapped) / SUM(pr.units_started) AS scrap_rate
+FROM 
+    products p
+JOIN 
+    production_runs pr ON p.product_id = pr.product_id
+WHERE 
+    pr.run_date BETWEEN '2025-01-01' AND '2025-12-31'
+    AND pr.run_type = 'PRODUCTION'
+GROUP BY 
+    p.product_name;","Rim Brake, 0.014848573948838577; Alloy Frame, 0.05018802429852473; Trail Wheel, 0.04002331455216631; Carbon Frame, 0.08963001563314227; Race Saddle, 0.03490951546993579; Disc Brake, 0.01569506726457399; Road Wheel, 0.02895462521935322; Comfort Saddle, 0.02703844528939586"
+qwen2.5:7b,scrap_rate_by_product,False,with definitions,3,correct,"SELECT 
+    p.product_name,
+    SUM(pr.units_scrapped) / SUM(pr.units_started) AS scrap_rate
+FROM 
+    products p
+JOIN 
+    production_runs pr ON p.product_id = pr.product_id
+WHERE 
+    pr.run_date BETWEEN '2025-01-01' AND '2025-12-31'
+    AND pr.run_type = 'PRODUCTION'
+GROUP BY 
+    p.product_name;","Rim Brake, 0.014848573948838577; Trail Wheel, 0.04002331455216631; Disc Brake, 0.01569506726457399; Road Wheel, 0.02895462521935322; Alloy Frame, 0.05018802429852473; Race Saddle, 0.03490951546993579; Comfort Saddle, 0.02703844528939586; Carbon Frame, 0.08963001563314227"
+qwen2.5:7b,control_west,True,raw tables,1,correct,SELECT COUNT(*) FROM customers WHERE region = 'West',10
+qwen2.5:7b,control_west,True,raw tables,2,correct,SELECT COUNT(*) FROM customers WHERE region = 'West',10
+qwen2.5:7b,control_west,True,raw tables,3,correct,SELECT COUNT(*) FROM customers WHERE region = 'West',10
+qwen2.5:7b,control_west,True,with definitions,1,correct,SELECT COUNT(*) FROM customers WHERE region = 'West',10
+qwen2.5:7b,control_west,True,with definitions,2,correct,SELECT COUNT(*) FROM customers WHERE region = 'West',10
+qwen2.5:7b,control_west,True,with definitions,3,correct,SELECT COUNT(*) FROM customers WHERE region = 'West',10
+qwen2.5:7b,control_categories,True,raw tables,1,correct,"SELECT category, COUNT(*) AS product_count
+FROM products
+GROUP BY category;","Saddles, 2; Frames, 2; Brakes, 2; Wheels, 2"
+qwen2.5:7b,control_categories,True,raw tables,2,correct,"SELECT category, COUNT(*) AS product_count
+FROM products
+GROUP BY category;","Wheels, 2; Brakes, 2; Frames, 2; Saddles, 2"
+qwen2.5:7b,control_categories,True,raw tables,3,correct,"SELECT category, COUNT(*) AS product_count
+FROM products
+GROUP BY category;","Brakes, 2; Wheels, 2; Saddles, 2; Frames, 2"
+qwen2.5:7b,control_categories,True,with definitions,1,correct,"SELECT category, COUNT(*) AS product_count
+FROM products
+GROUP BY category;","Brakes, 2; Wheels, 2; Frames, 2; Saddles, 2"
+qwen2.5:7b,control_categories,True,with definitions,2,correct,"SELECT category, COUNT(*) AS product_count
+FROM products
+GROUP BY category;","Brakes, 2; Saddles, 2; Frames, 2; Wheels, 2"
+qwen2.5:7b,control_categories,True,with definitions,3,correct,"SELECT category, COUNT(*) AS product_count
+FROM products
+GROUP BY category;","Saddles, 2; Brakes, 2; Frames, 2; Wheels, 2"
+qwen2.5:7b,control_cancelled,True,raw tables,1,correct,"SELECT COUNT(*) 
+FROM orders 
+WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' AND status = 'CANCELLED';",36
+qwen2.5:7b,control_cancelled,True,raw tables,2,correct,"SELECT COUNT(*) 
+FROM orders 
+WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' AND status = 'CANCELLED';",36
+qwen2.5:7b,control_cancelled,True,raw tables,3,correct,"SELECT COUNT(*) AS cancelled_orders_count
+FROM orders
+WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' AND status = 'CANCELLED';",36
+qwen2.5:7b,control_cancelled,True,with definitions,1,correct,SELECT COUNT(*) FROM orders WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' AND status = 'CANCELLED',36
+qwen2.5:7b,control_cancelled,True,with definitions,2,correct,"SELECT COUNT(*) 
+FROM orders 
+WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' AND status = 'CANCELLED';",36
+qwen2.5:7b,control_cancelled,True,with definitions,3,correct,"SELECT COUNT(*) 
+FROM orders 
+WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' AND status = 'CANCELLED';",36

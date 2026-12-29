@@ -26,7 +26,32 @@ The second query runs fine. There is no error and no warning. The answer is just
 
 ## Results
 
-⏳ The full experiment is still running. I will add the results here, whatever they are.
+**The definitions made a big difference, but they did not fix everything.**
+
+I asked three small AI models nine business questions, three times each. That is 81 answers for each way of asking.
+
+| | Correct | Wrong number | SQL error |
+|---|---|---|---|
+| Only raw tables | 1 of 81 | 46 of 81 | 34 of 81 |
+| With definitions | 28 of 81 | 10 of 81 | 43 of 81 |
+
+Correct answers for each model:
+
+| Model | Only raw tables | With definitions |
+|---|---|---|
+| qwen2.5:1.5b (smallest) | 1 of 27 | 8 of 27 |
+| llama3.2:3b | 0 of 27 | 2 of 27 |
+| qwen2.5:7b (biggest) | 0 of 27 | 18 of 27 |
+
+What I noticed:
+
+- **Definitions help most when the model can already write SQL.** The biggest model went from 0 to 18 correct. It also got every control question right both ways, so basic SQL was not its problem.
+- **There were fewer silent mistakes.** Wrong numbers went from 46 down to 10.
+- **There were more SQL errors.** They went from 34 to 43, all because of the two smaller models. 25 of the 86 errors (both ways together) came from treating a date like text (`order_date LIKE '2025%'`), which DuckDB does not allow.
+- **Definitions are not magic.** Even with the rule in front of it, the biggest model once left the cancelled orders in and answered $1,967,684.30, exactly the mistake from the table above.
+- **Two questions were never answered correctly:** revenue by region and on-time delivery rate.
+
+You can see the [full tables](results/summary.md) and [every query the AI wrote](results/results.csv).
 
 ## Try it yourself
 
@@ -86,11 +111,12 @@ The [`snowflake`](snowflake) folder has small scripts for the things that surpri
 - The data is made up. I chose the 7% on purpose, to have a mistake that is easy to miss.
 - The AI experiment runs on DuckDB, not on Snowflake. The Snowflake scripts have not been tested on a real account yet.
 - It is a small test: 12 questions and three small AI models. Bigger models could do better.
+- Without definitions the AI can't know my rules, so I expected low scores there. The experiment measures how much writing them down helps.
 - The definitions explain how to calculate each number. That is the point, but it is also a big hint.
 
 ## Next steps
 
-- [ ] Add the results
+- [x] Add the results
 - [ ] Run the scripts in a Snowflake trial account
 - [ ] Try the experiment inside Snowflake
 
